@@ -1,10 +1,6 @@
 package doublestar
 
 import (
-	"errors"
-	"os"
-	"path"
-	"path/filepath"
 	"strings"
 )
 
@@ -35,30 +31,7 @@ import (
 // Of course, it is your responsibility to decide if the returned base path is
 // "safe" in the context of your application. Perhaps you could use Match() to
 // validate against a list of approved base directories?
-func SplitPattern(p string) (base, pattern string) {
-	base = "."
-	pattern = p
-
-	splitIdx := -1
-	for i := 0; i < len(p); i++ {
-		c := p[i]
-		if c == '\\' {
-			i++
-		} else if c == '/' {
-			splitIdx = i
-		} else if c == '*' || c == '?' || c == '[' || c == '{' {
-			break
-		}
-	}
-
-	if splitIdx == 0 {
-		return "/", p[1:]
-	} else if splitIdx > 0 {
-		return unescapeMeta(p[:splitIdx]), p[splitIdx+1:]
-	}
-
-	return
-}
+func SplitPattern(p string) (base, pattern string) { _ = "STUB: not implemented"; return "", "" }
 
 // FilepathGlob returns the names of all files matching pattern or nil if there
 // is no matching file. The syntax of pattern is the same as in Match(). The
@@ -85,81 +58,31 @@ func SplitPattern(p string) (base, pattern string) {
 // Note: the returned error doublestar.ErrBadPattern is not equal to
 // filepath.ErrBadPattern.
 func FilepathGlob(pattern string, opts ...GlobOption) (matches []string, err error) {
-	if pattern == "" {
-		// special case to match filepath.Glob behavior
-		g := newGlob(opts...)
-		if g.failOnIOErrors {
-			// match doublestar.Glob behavior here
-			return nil, os.ErrInvalid
-		}
-		return nil, nil
-	}
+	_ = "STUB: not implemented"
 
-	pattern = filepath.Clean(pattern)
-	pattern = filepath.ToSlash(pattern)
-	base, f := SplitPattern(pattern)
-	if f == "" || f == "." || f == ".." {
-		// some special cases to match filepath.Glob behavior
-		if !ValidatePathPattern(pattern) {
-			return nil, ErrBadPattern
-		}
-
-		if filepath.Separator != '\\' {
-			pattern = unescapeMeta(pattern)
-		}
-
-		if _, err = os.Lstat(pattern); err != nil {
-			g := newGlob(opts...)
-			if errors.Is(err, os.ErrNotExist) {
-				return nil, g.handlePatternNotExist(true)
-			}
-			return nil, g.forwardErrIfFailOnIOErrors(err)
-		}
-		return []string{filepath.FromSlash(pattern)}, nil
-	}
-
-	fs := os.DirFS(base)
-	if matches, err = Glob(fs, f, opts...); err != nil {
-		return nil, err
-	}
-	for i := range matches {
-		// use path.Join because we used ToSlash above to ensure our paths are made
-		// of forward slashes, no matter what the system uses
-		matches[i] = filepath.FromSlash(path.Join(base, matches[i]))
-	}
-	return
+	// special case to match filepath.Glob behavior
+	return nil, nil
 }
+
+// match doublestar.Glob behavior here
+
+// some special cases to match filepath.Glob behavior
+
+// use path.Join because we used ToSlash above to ensure our paths are made
+// of forward slashes, no matter what the system uses
 
 // Finds the next comma, but ignores any commas that appear inside nested `{}`.
 // Assumes that each opening bracket has a corresponding closing bracket.
-func indexNextAlt(s string, allowEscaping bool) int {
-	alts := 1
-	l := len(s)
-	for i := 0; i < l; i++ {
-		if allowEscaping && s[i] == '\\' {
-			// skip next byte
-			i++
-		} else if s[i] == '{' {
-			alts++
-		} else if s[i] == '}' {
-			alts--
-		} else if s[i] == ',' && alts == 1 {
-			return i
-		}
-	}
-	return -1
-}
+func indexNextAlt(s string, allowEscaping bool) int { _ = "STUB: not implemented"; return 0 }
+
+// skip next byte
 
 var escapeMetaReplacer = strings.NewReplacer("*", "\\*", "?", "\\?", "[", "\\[", "]", "\\]", "{", "\\{", "}", "\\}")
 
 // Escapes meta characters (*?[]{})
-func escapeMeta(path string) string {
-	return escapeMetaReplacer.Replace(path)
-}
+func escapeMeta(path string) string { _ = "STUB: not implemented"; return "" }
 
 var unescapeMetaReplacer = strings.NewReplacer("\\*", "*", "\\?", "?", "\\[", "[", "\\]", "]", "\\{", "{", "\\}", "}")
 
 // Unescapes meta characters (*?[]{})
-func unescapeMeta(pattern string) string {
-	return unescapeMetaReplacer.Replace(pattern)
-}
+func unescapeMeta(pattern string) string { _ = "STUB: not implemented"; return "" }
